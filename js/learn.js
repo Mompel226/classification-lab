@@ -1093,6 +1093,8 @@
         bar.appendChild(b);
       });
       body.appendChild(bar);
+      /* the picture's buttons, clearly buttons, the same in every lab (labs-shared/picbuttons; Daniel, 28 Nov 2026, his choice B) */
+      if (global.PicButtons) global.PicButtons.mark(bar, { ask: false });   /* the kind of key, on its dark panel: the keys, no words */
 
       var tree = keyTree(key, path, current, this.mode);
       body.appendChild(tree);
