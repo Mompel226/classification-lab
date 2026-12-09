@@ -389,7 +389,7 @@
     if (dg) {
       var fig = h('figure', 'diag', dg.svg +
         (/purple label/.test(dg.caption) ? '<p class="diag__key"><b>Green</b> — a word you need for 0610. <i>Purple</i> — the 0610 syllabus does not name it; it is there so the picture makes sense.</p>' : '') +
-        '<figcaption>' + esc(dg.caption) + '</figcaption>');
+        '<figcaption>' + markCap(dg.caption) + '</figcaption>');
       views.push({ key: 'diagram', tab: 'Diagram',
                    hint: 'Drawn for this lab, so nothing is hidden by the angle.', el: fig });
     }
@@ -497,7 +497,7 @@
        straight across the button and the credit. */
     fig.appendChild(tools);
     if (dr.sold) fig.appendChild(soldBadge(dr.sold));
-    if (dr.caption) fig.appendChild(h('figcaption', null, esc(dr.caption)));
+    if (dr.caption) fig.appendChild(h('figcaption', null, markCap(dr.caption)));
     return { key: 'drawing', tab: 'Scientific drawing', el: fig,
              hint: dr.hint || 'A real drawing of one specimen: outline only, no shading for effect, every label ruled and horizontal.',
              onShow: function () { ctl.layout(); setTimeout(ctl.layout, 60); } };
@@ -1409,6 +1409,9 @@
      They are marked now, so every registered word in a table opens its picture or its
      definition exactly as it does in a sentence. */
   function mk(t) { return (global.Terms && global.Terms.mark) ? global.Terms.mark(t) : esc(t); }
+  /* a picture's caption: its key words marked afresh, the caption read on its own (Terms.caption; Daniel, 9 Dec 2026: "make
+     sure that you highlight keywords in captions") */
+  function markCap(t) { return (global.Terms && global.Terms.caption) ? global.Terms.caption(t) : mk(t); }
   function table(spec) {
     var box = h('div', 'ctable'); if (spec.group) box.setAttribute('data-group', spec.group);
     box.innerHTML = '<table>' + (spec.caption ? '<caption>' + esc(spec.caption) + '</caption>' : '') +
@@ -1420,7 +1423,7 @@
     var f = h('figure', 'photo'); if (spec.group) f.setAttribute('data-group', spec.group);
     var pic = picture(spec);
     if (pic) { f.appendChild(pic.pic); pic.img.addEventListener('click', function () { if (global.LabLightbox) global.LabLightbox(pic.img.currentSrc || pic.img.src, spec.cap || '', 'Photograph', pic.credit); }); }
-    f.appendChild(h('figcaption', null, (spec.cap ? esc(spec.cap) + ' · ' : '') + (pic ? pic.credit : '')));
+    f.appendChild(h('figcaption', null, (spec.cap ? markCap(spec.cap) + ' · ' : '') + (pic ? pic.credit : '')));
     return f;
   }
 

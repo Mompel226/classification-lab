@@ -388,12 +388,29 @@
     return false;
   }
 
+  /* A picture's caption is read on its own (Daniel, 9 Dec 2026, the Excretion Lab's "The medulla": "some of the figures
+     captions don't highlight the keywords ... it's the first time maybe a student looks ... make sure that you highlight
+     keywords in captions"): its words are marked afresh, each once in it, as the station's sentences mark them (a picture,
+     the ↓ to this station's key-word card, the ↗ to the station that teaches it, or the definition), and it uses up no mark
+     of the station's text; only the one arrow to each station (wentTo) is shared with it. A word inside a negative ("no
+     glomeruli") gets its definition or its ↓ only: a picture or a journey would show the very thing the caption says is
+     absent (the rule of 7 Sep 2026). Called by labs-shared/engine/widgets.js cap() and the lab's own captions; proof
+     tools/caption-terms.mjs in the Biology Hub folder. */
+  var captioning = false;
+  function caption(text) {
+    var was = [seen, KW_DONE, KW_OFF, UNDER, teaching];
+    if (seen) seen = Object.create(null);
+    KW_DONE = {}; KW_OFF = {}; UNDER = {}; teaching = true; captioning = true;
+    try { return mark(text); } finally { seen = was[0]; KW_DONE = was[1]; KW_OFF = was[2]; UNDER = was[3]; teaching = was[4]; captioning = false; }
+  }
+
   function mark(text) {
     return underlineTags(underlineMarks(esc(text)).replace(RE, function (m, _g, at, whole) {
       var low = m.toLowerCase(), e = INFO[low];
       if (!e) return m;
       var before = String(whole).slice(0, at).replace(/<[^>]*>/g, '');
-      if (NEGATED.test(before)) return m;
+      var neg = NEGATED.test(before);
+      if (neg && !captioning) return m;   /* in a caption: its definition or its ↓ only (caption) */
       if (wrongSense(low, before, String(whole).slice(at + m.length).replace(/<[^>]*>/g, ''))) return m;
       var cat = e[1], act = '', cls = '';
       var ctx = (CONTEXT[here] || {})[low];
@@ -415,7 +432,7 @@
       var first = keep || under || (!quiet && !(seen && seen[low]));
       if (seen && !keep) seen[low] = true;
       if (!first) return m;
-      if ((ctx || PEEK[low]) && !under) {     /* a picture an underline used to hide stays hidden */
+      if ((ctx || PEEK[low]) && !under && !neg) {     /* a picture an underline used to hide stays hidden */
         var pk = ctx || PEEK[low];
         act = ' data-peek="' + pk[0] + '" data-note="' + esc(pk[1]) + '"' +
               (pk[2] ? ' data-credit="' + esc(pk[2]) + '"' : '') + ' tabindex="0" role="button"';
@@ -431,7 +448,7 @@
            marker — the widget below it is where the definition is learnt */
         return e[2] ? '<b class="tc tc--' + cat + '"><i class="tc__n">' + CATS[cat].n + '</i>' + m + '</b>'
                     : '<b class="t t--' + cat + '">' + m + '</b>';
-      } else if (JUMP[low] && GOES_THERE[low] && !(wentTo && wentTo[JUMP[low]])) {
+      } else if (!neg && JUMP[low] && GOES_THERE[low] && !(wentTo && wentTo[JUMP[low]])) {
         /* Only the FIRST word on a station that leads somewhere carries the arrow there. A
            reader who follows "mammal" to the table, comes back, and finds "milk" takes them to
            the same table has been sent twice to the same page. */
@@ -441,7 +458,7 @@
       } else if (defined(low) && !KNOWN[defined(low).toLowerCase()]) {
         act = ' data-gloss="' + esc(defined(low)) + '" tabindex="0" role="button"';
         cls = ' is-gloss';
-      } else if (JUMP[low] && !(wentTo && wentTo[JUMP[low]])) {
+      } else if (!neg && JUMP[low] && !(wentTo && wentTo[JUMP[low]])) {
         /* no definition written for it, so the station that teaches it is the only answer */
         if (wentTo) wentTo[JUMP[low]] = true;
         act = ' data-jump="' + JUMP[low] + '" tabindex="0" role="button"';
@@ -468,7 +485,7 @@
     return out;
   }
 
-  global.Terms = { unsee: unsee, setKnown:setKnown, isKnown:isKnown, forgetAll:forgetAll, knownCount:knownCount, mark:mark, legend:legend,
+  global.Terms = { unsee: unsee, setKnown:setKnown, isKnown:isKnown, forgetAll:forgetAll, knownCount:knownCount, mark:mark, caption:caption, legend:legend,
                    CATS:CATS, setStation:setStation, setQuiet:setQuiet, teach:teach, PEEK:PEEK, JUMP:JUMP };
 })(window);
 
