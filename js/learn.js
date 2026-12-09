@@ -725,17 +725,19 @@
     var timeY = function (k) { return TOP + 18 + (splits[k].at / maxMya) * (H - TOP - FOOT - 26); };
 
     var wrap = h('div', 'cc');
+    /* each drawing's frame is 10 units wider on each side and 6 deeper than its drawing, so "million years ago", "today" and the
+       line under it stand clear of the frame's edge on a phone (tools/edge-names.mjs, 9 Dec 2026) */
     wrap.innerHTML =
       '<div class="cc__one">' +
         '<div class="cc__h">Cladogram</div>' +
-        '<svg class="cc__svg" viewBox="0 0 ' + W + ' ' + H + '" aria-label="The same four apes drawn as a cladogram, rungs evenly spaced">' +
+        '<svg class="cc__svg" viewBox="-10 0 ' + (W + 20) + ' ' + (H + 6) + '" aria-label="The same four apes drawn as a cladogram, rungs evenly spaced">' +
           draw(even, 'even') +
           '<text class="cc__foot" x="' + (W / 2) + '" y="' + (H - 8) + '">rungs evenly spaced — the heights mean nothing</text>' +
         '</svg>' +
       '</div>' +
       '<div class="cc__one">' +
         '<div class="cc__h cc__h--time">Phylogenetic tree</div>' +
-        '<svg class="cc__svg" viewBox="0 0 ' + W + ' ' + H + '" aria-label="The same four apes drawn as a phylogenetic tree, each split at the time it happened">' +
+        '<svg class="cc__svg" viewBox="-10 0 ' + (W + 20) + ' ' + (H + 6) + '" aria-label="The same four apes drawn as a phylogenetic tree, each split at the time it happened">' +
           '<line class="cc__axis" x1="30" y1="' + (TOP + 18) + '" x2="30" y2="' + (H - FOOT + 2) + '"/>' +
           /* a scale with real ticks, or the numbers on the rungs are just decoration */
           [0, 5, 10, 15].map(function (t) {

@@ -26,7 +26,7 @@
     onPick = (opts && opts.onPick) || onPick;
     if (!svg || !global.TreeDraw) return;
     tree = global.TreeDraw(svg, T, {
-      story: false, map: map, tag: tag,
+      story: false, map: map, tag: tag, fitNames: true,
       /* pointing names the group; it does not change what the station has lit */
       onEnter: function (kind, id) {
         var g = tree.G[id]; if (!g) return;

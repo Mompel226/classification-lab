@@ -13,6 +13,8 @@
    opts.map     the element the pinned label is positioned against (default svg.parentNode)
    opts.tag     the pinned label element (a .tag with a .tag__pill inside), or null
    opts.onEnter / onLeave / onClick   function (kind, id)   kind is 'group' | 'story'
+   opts.fitNames  zoomed in, a name the picture's edge would cut fades out (default false; the Classification Lab
+                  sets it, 9 Dec 2026)
    ============================================================ */
 (function (global) {
   'use strict';
@@ -284,9 +286,30 @@
     /* ---------- the flight ---------- */
     var view = { x:FULL.x, y:FULL.y, w:FULL.w, h:FULL.h }, anim = null;
     function setView(v) { svg.setAttribute('viewBox', f(v.x) + ' ' + f(v.y) + ' ' + f(v.w) + ' ' + f(v.h)); }
+    /* opts.fitNames: zoomed in on a branch, its neighbours' names stood half past the picture's edge, cut by it ("Mammals"
+       and "Birds" over the virus, "VERTEBRATES" at the side; Daniel, 9 Dec 2026: "some of the labels are too close to the
+       edges and you can barely see them"). Once a view has settled, a name that would stand past the picture's edge, or
+       within EDGE px of it, fades out; its branch and its silhouette stay, and it comes back when the view gives it room.
+       The whole tree hides no name. */
+    var EDGE = 10, fitT = null;
+    function fitNames() {
+      if (!opts.fitNames) return;
+      var R = svg.getBoundingClientRect(), zoomed = view.w < FULL.w - 1;
+      svg.querySelectorAll('.tl, .kl').forEach(function (t) {
+        var r = t.getBoundingClientRect(), cut = zoomed && R.width > 0 && r.width > 0 &&
+          (r.left < R.left + EDGE || r.right > R.right - EDGE || r.top < R.top + EDGE || r.bottom > R.bottom - EDGE);
+        if (cut === (t.getAttribute('data-cut') === '1')) return;
+        if (cut) t.setAttribute('data-cut', '1'); else t.removeAttribute('data-cut');
+        t.style.transition = still ? '' : 'opacity .25s';
+        t.style.opacity = cut ? '0' : '';
+        t.style.pointerEvents = cut ? 'none' : '';
+      });
+    }
+    if (opts.fitNames) window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fitNames, 120); });
     function flyTo(to, done) {
       to = to || FULL;
-      var zoomed = to.w < FULL.w - 1;
+      var zoomed = to.w < FULL.w - 1, then = done;
+      done = function () { fitNames(); if (then) then(); };
       map.classList.toggle('is-zoomed', zoomed);
       if (still) { view = { x:to.x, y:to.y, w:to.w, h:to.h }; setView(view); if (done) done(); return; }
       if (anim) cancelAnimationFrame(anim);
